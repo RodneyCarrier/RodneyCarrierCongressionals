@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rodney Carrier for U.S. House (FL-06) | Constituent Voices</title>
+  <style>
+    :root {
+      --navy: #0f2c59;
+      --navy-dark: #091d3e;
+      --red: #b91c1c;
+      --red-hover: #991b1b;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --bg: #f8fafc;
+      --white: #ffffff;
+      --green: #15803d;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--slate-900);
+      line-height: 1.55;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: var(--white);
+      padding: 40px 20px 36px;
+      border-bottom: 5px solid var(--red);
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .badge-district {
+      display: inline-block;
+      background: var(--red);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(1.75rem, 3.5vw, 2.5rem); line-height: 1.15; }
+    .hero .mission { font-size: 1.12rem; color: #e2e8f0; max-width: 780px; margin: 0 0 20px; }
+    .pledge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .pledge-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+    .pledge-card strong { display: block; color: #ffffff; font-size: 0.95rem; margin-bottom: 2px; }
+    .counties-bar { margin-top: 18px; font-size: 0.88rem; color: #cbd5e1; }
+    .counties-bar span {
+      display: inline-block;
+      background: rgba(255,255,255,0.12);
+      padding: 2px 9px;
+      border-radius: 4px;
+      margin: 2px 4px 2px 0;
+      color: #fff;
+      font-weight: 500;
+    }
+
+    main { padding: 28px 20px 48px; }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.3rem;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .portal-card { border-left: 5px solid var(--navy); }
+    .admin-console { border-left: 5px solid var(--red); background: #fffafa; }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      margin-top: 14px;
+    }
+    .admin-box {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .admin-box h3 { margin-top: 0; font-size: 1.02rem; color: var(--navy); }
+
+    .key-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      color: var(--navy);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 680px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 5px; color: var(--slate-700); }
+    input[type="text"], input[type="email"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    input[readonly] { background: var(--slate-100); color: var(--slate-700); font-weight: 600; }
+    textarea { min-height: 105px; resize: vertical; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--navy); color: var(--white); }
+    .btn-primary:hover { background: var(--navy-dark); }
+    .btn-referral { background: var(--red); color: var(--white); }
+    .btn-referral:hover { background: var(--red-hover); }
+    .btn-dark { background: #1e293b; color: #fff; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .portal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+
+    .referral-panel {
+      display: none;
+      margin-top: 22px;
+      padding: 20px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+    }
+    .referral-panel.open { display: block; }
+    .referral-panel h3 { margin-top: 0; color: var(--red); font-size: 1.1rem; }
+    .rules-box {
+      background: #ffffff;
+      border-left: 4px solid var(--red);
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: var(--slate-700);
+      margin-bottom: 16px;
+      border-radius: 4px;
+    }
+    .checkbox-row { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0; font-size: 0.9rem; }
+    .checkbox-row input[type="checkbox"] { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--red); }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert-success { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .alert-error { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+    .alert-warning { background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; }
+
+    .consensus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px 24px; }
+    .progress-header { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; color: var(--slate-700); }
+    .progress-track { width: 100%; height: 10px; background: var(--slate-100); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--navy); border-radius: 999px; transition: width 0.4s ease; }
+
+    .filter-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    @media (max-width: 600px) { .filter-bar { grid-template-columns: 1fr; } }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th { text-align: left; background: var(--slate-100); color: var(--navy); padding: 11px 12px; border-bottom: 2px solid var(--slate-200); white-space: nowrap; }
+    td { padding: 12px; border-bottom: 1px solid var(--slate-200); vertical-align: top; }
+
+    .tag-key { font-family: monospace; font-weight: 700; padding: 2px 7px; border-radius: 4px; font-size: 0.84rem; display: inline-block; }
+    .tag-can { background: #fee2e2; color: #991b1b; }
+    .tag-adm { background: #e0e7ff; color: #3730a3; }
+    .tag-pet { background: #dbeafe; color: #1e40af; }
+    .tag-bus { background: #fef3c7; color: #92400e; }
+    .tag-ref { background: #f3e8ff; color: #6b21a8; }
+
+    .candidate-reply { background: #f0fdf4; border-left: 3px solid var(--green); padding: 8px 10px; border-radius: 4px; color: #14532d; font-size: 0.88rem; }
+    .awaiting-reply { color: var(--slate-500); font-style: italic; font-size: 0.85rem; }
+
+    footer { text-align: center; padding: 28px 20px; background: var(--slate-100); border-top: 1px solid var(--slate-200); color: var(--slate-700); font-size: 0.85rem; }
+    .disclaimer-box { display: inline-block; border: 1px solid var(--slate-500); padding: 8px 16px; font-weight: 600; color: var(--slate-900); margin-bottom: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="container">
+      <div class="badge-district">Florida’s 6th Congressional District</div>
+      <h1>Rodney Carrier for U.S. House</h1>
+      <p class="mission">
+        Seeking the honor to serve the people of District 6—aiming to be a <strong>Representative of the people, not a career government official</strong>.
+      </p>
+
+      <div class="pledge-grid">
+        <div class="pledge-card">
+          <strong>Self-Funded Under $5,000</strong>
+          Zero big-donor debt. Accountable strictly to District 6 families.
+        </div>
+        <div class="pledge-card">
+          <strong>$0 PAC &amp; Special Interest Money</strong>
+          100% independent of lobbyists, corporate PACs, and outside political machines.
+        </div>
+        <div class="pledge-card">
+          <strong>Verified Grassroots Voices</strong>
+          Every concern below comes from a verified District 6 constituent authorized by the campaign.
+        </div>
+      </div>
+
+      <div class="counties-bar">
+        Serving all six District 6 counties:
+        <span>Flagler</span>
+        <span>Putnam</span>
+        <span>Volusia</span>
+        <span>St. Johns</span>
+        <span>Marion</span>
+        <span>Lake</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div id="revokedBanner" class="alert alert-error hidden" style="margin-bottom: 20px;">
+      <strong>Access Revoked:</strong> Privileges for this Hex ID have been revoked by the Candidate.
+    </div>
+
+    <div id="invalidKeyBanner" class="alert alert-warning hidden" style="margin-bottom: 20px;">
+      <strong>Unrecognized Voter Link:</strong> The login key in your URL could not be verified. Please open the exact magic link sent to your email address.
+    </div>
+
+    <!-- CANDIDATE (CAN) & ADMIN (ADM) CONTROL CONSOLE -->
+    <section class="card admin-console hidden" id="adminConsole">
+      <h2>
+        <span id="adminConsoleTitle">Candidate Command Console</span>
+        <span class="key-pill" id="adminKeyBadge"></span>
+      </h2>
+      <p id="adminConsoleDesc" style="margin-top: 0; font-size: 0.9rem; color: var(--slate-700);"></p>
+
+      <div class="admin-grid">
+        <div class="admin-box">
+          <h3>1. Add Verified User &amp; Send Link</h3>
+          <form onsubmit="handleAdminAddUser(event)">
+            <div class="form-group">
+              <label for="newUserType">Key Role *</label>
+              <select id="newUserType" required>
+                <option value="PET">PET (Signed Petition)</option>
+                <option value="BUS">BUS (Business / Community Partner)</option>
+                <option value="REF">REF (Direct Referral)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="newUserEmail">Email Address *</label>
+              <input type="email" id="newUserEmail" placeholder="voter@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="newUserCounty">District 6 County *</label>
+              <select id="newUserCounty" required>
+                <option value="">-- Select County --</option>
+                <option value="Flagler">Flagler</option>
+                <option value="Putnam">Putnam</option>
+                <option value="Volusia">Volusia</option>
+                <option value="St. Johns">St. Johns</option>
+                <option value="Marion">Marion</option>
+                <option value="Lake">Lake</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" id="adminAddBtn">Add User &amp; Email Link</button>
+          </form>
+          <div id="adminAddFeedback" class="alert"></div>
+        </div>
+
+        <div class="admin-box">
+          <h3>2. Convert REF to PET (Signed Petition)</h3>
+          <p style="font-size: 0.85rem; color: var(--slate-500); margin-top: 0;">
+            Upgrades an active <code>REF-XXXXXX</code> user to a new <code>PET-XXXXXX</code> key and emails them their updated link.
+          </p>
+          <form onsubmit="handleConvertRef(event)">
+            <div class="form-group">
+              <label for="convertRefInput">Existing REF Hex ID *</label>
+              <input type="text" id="convertRefInput" placeholder="REF-A1B2C3" pattern="^REF-[0-9A-Fa-f]{6}$" required />
+            </div>
+            <button type="submit" class="btn btn-dark" id="convertRefBtn">Upgrade REF &rarr; PET</button>
+          </form>
+          <div id="convertRefFeedback" class="alert"></div>
+        </div>
+
+        <div class="admin-box hidden" id="revokeBox">
+          <h3>3. Revoke Key Privileges (CAN Only)</h3>
+          <p style="font-size: 0.85rem; color: var(--slate-500); margin-top: 0;">
+            Immediately disables login, posting, and referral privileges for any <code>ADM</code>, <code>PET</code>, <code>BUS</code>, or <code>REF</code> ID.
+          </p>
+          <form onsubmit="handleRevokeKey(event)">
+            <div class="form-group">
+              <label for="revokeHexInput">Target Hex ID *</label>
+              <input type="text" id="revokeHexInput" placeholder="PET-A1B2C3" pattern="^(ADM|PET|BUS|REF)-[0-9A-Fa-f]{6}$" required />
+            </div>
+            <button type="submit" class="btn btn-referral" id="revokeKeyBtn">Revoke Privileges</button>
+          </form>
+          <div id="revokeKeyFeedback" class="alert"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTHENTICATED CONSTITUENT PORTAL -->
+    <section class="card portal-card hidden" id="authenticatedPortal">
+      <h2>
+        <span>Verified Constituent Portal</span>
+        <span class="key-pill" id="portalKeyBadge"></span>
+      </h2>
+      <p style="margin-top: 0; color: var(--slate-700); font-size: 0.93rem;">
+        Your email address is kept strictly private and will <strong>never</strong> appear on the public board. Your submission will post under your key <strong id="portalKeyInline"></strong>.
+      </p>
+
+      <form id="concernForm" onsubmit="handleConcernSubmit(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Authenticated Voter Key</label>
+            <input type="text" id="authKeyInput" readonly />
+          </div>
+          <div class="form-group">
+            <label for="issueCategory">Issue Category *</label>
+            <select id="issueCategory" required>
+              <option value="">-- Select Primary Issue --</option>
+              <option value="Cost of Living & Inflation">Cost of Living &amp; Inflation</option>
+              <option value="Property Insurance & Housing">Property Insurance &amp; Housing</option>
+              <option value="Government Accountability & Term Limits">Government Accountability &amp; Term Limits</option>
+              <option value="Taxes & Federal Spending">Taxes &amp; Federal Spending</option>
+              <option value="Veterans & Seniors">Veterans &amp; Seniors</option>
+              <option value="Infrastructure, Water & Growth">Infrastructure, Water &amp; Growth</option>
+              <option value="Healthcare & Prescription Costs">Healthcare &amp; Prescription Costs</option>
+              <option value="Small Business & Local Economy">Small Business &amp; Local Economy</option>
+              <option value="Other District 6 Issue">Other District 6 Issue</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="concernText">Your Concern or Priority for District 6 *</label>
+          <textarea id="concernText" maxlength="1500" placeholder="Share what matters most to your family, neighborhood, or small business in District 6..." required></textarea>
+        </div>
+
+        <div class="portal-actions">
+          <button type="submit" class="btn btn-primary" id="submitConcernBtn">Post Concern to District 6 Board</button>
+          <button type="button" class="btn btn-referral hidden" id="openReferralBtn" onclick="toggleReferralPanel()">
+            Refer a District 6 Voter (Request REF ID)
+          </button>
+        </div>
+      </form>
+
+      <div id="concernFeedback" class="alert"></div>
+
+      <div class="referral-panel" id="referralPanel">
+        <h3>Sponsor a District 6 Neighbor (Request REF-XXXXXX ID)</h3>
+        <div class="rules-box">
+          <strong>District 6 Referral Eligibility Rules:</strong>
+          <ul style="margin: 6px 0 0; padding-left: 18px;">
+            <li><code>REF</code> holders cannot sponsor referrals, but can upgrade to a <code>PET</code> key once they sign the campaign petition.</li>
+            <li>The referred individual must reside/vote in Florida’s 6th Congressional District (<strong>Flagler, Putnam, Volusia, St. Johns, Marion, or Lake</strong> counties).</li>
+            <li>Submitting this form sends a verification request to Rodney Carrier for personal approval before the <code>REF-XXXXXX</code> link is issued.</li>
+          </ul>
+        </div>
+
+        <form id="referralForm" onsubmit="handleReferralSubmit(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Your Sponsoring Key</label>
+              <input type="text" id="sponsorKeyInput" readonly />
+            </div>
+            <div class="form-group">
+              <label for="referredCounty">Referred Voter’s District 6 County *</label>
+              <select id="referredCounty" required>
+                <option value="">-- Select County --</option>
+                <option value="Flagler">Flagler County</option>
+                <option value="Putnam">Putnam County</option>
+                <option value="Volusia">Volusia County</option>
+                <option value="St. Johns">St. Johns County</option>
+                <option value="Marion">Marion County</option>
+                <option value="Lake">Lake County</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="referredEmail">Referred Voter’s Email Address *</label>
+            <input type="email" id="referredEmail" placeholder="neighbor@example.com" required />
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="district6Confirm" required />
+            <label for="district6Confirm" style="margin: 0; font-weight: 500;">
+              I personally vouch that this individual is a resident/voter in Florida’s 6th Congressional District (Flagler, Putnam, Volusia, St. Johns, Marion, or Lake County).
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-referral" id="submitReferralBtn">
+            Submit Referral for Candidate Approval
+          </button>
+        </form>
+
+        <div id="referralFeedback" class="alert"></div>
+      </div>
+    </section>
+
+    <!-- LIVE DISTRICT 6 CONSENSUS TRACKER -->
+    <section class="card">
+      <h2>
+        <span>Live District 6 Issue Consensus</span>
+        <span style="font-size: 0.85rem; font-weight: 500; color: var(--slate-500);" id="totalVoicesLabel">Loading voices...</span>
+      </h2>
+      <div class="consensus-grid" id="consensusContainer">
+        <p style="color: var(--slate-500);">Calculating District 6 priorities...</p>
+      </div>
+    </section>
+
+    <!-- PUBLIC CONSTITUENT BOARD -->
+    <section class="card">
+      <h2>Public Constituent Dataset &amp; Candidate Responses</h2>
+      <p style="margin-top: 0; color: var(--slate-700); font-size: 0.92rem;">
+        Filter verified constituent concerns by county or issue category. No voter email addresses are stored or displayed on this board.
+      </p>
+
+      <div class="filter-bar">
+        <div>
+          <label for="filterCounty">Filter by County</label>
+          <select id="filterCounty" onchange="renderBoard()">
+            <option value="ALL">All District 6 Counties</option>
+            <option value="Flagler">Flagler County</option>
+            <option value="Putnam">Putnam County</option>
+            <option value="Volusia">Volusia County</option>
+            <option value="St. Johns">St. Johns County</option>
+            <option value="Marion">Marion County</option>
+            <option value="Lake">Lake County</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterCategory">Filter by Issue Category</label>
+          <select id="filterCategory" onchange="renderBoard()">
+            <option value="ALL">All Issue Categories</option>
+            <option value="Cost of Living & Inflation">Cost of Living &amp; Inflation</option>
+            <option value="Property Insurance & Housing">Property Insurance &amp; Housing</option>
+            <option value="Government Accountability & Term Limits">Government Accountability &amp; Term Limits</option>
+            <option value="Taxes & Federal Spending">Taxes &amp; Federal Spending</option>
+            <option value="Veterans & Seniors">Veterans &amp; Seniors</option>
+            <option value="Infrastructure, Water & Growth">Infrastructure, Water &amp; Growth</option>
+            <option value="Healthcare & Prescription Costs">Healthcare &amp; Prescription Costs</option>
+            <option value="Small Business & Local Economy">Small Business &amp; Local Economy</option>
+            <option value="Other District 6 Issue">Other District 6 Issue</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Voter Key</th>
+              <th>County</th>
+              <th>Issue Category</th>
+              <th>Constituent Concern</th>
+              <th>Rodney Carrier’s Response</th>
+            </tr>
+          </thead>
+          <tbody id="boardTableBody">
+            <tr>
+              <td colspan="5" style="text-align: center; color: var(--slate-500); padding: 24px;">
+                Loading District 6 constituent records...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="disclaimer-box">
+      Political advertisement paid for and approved by Rodney Carrier for U.S. House (FL-06)
+    </div>
+    <div>
+      Grassroots Campaign &bull; Self-Funded Under $5,000 &bull; $0 PAC or Special Interest Contributions
+    </div>
+  </footer>
+
+  <script>
+    const API_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+
+    let session = {
+      valid: false,
+      hexId: '',
+      keyType: '',
+      county: ''
+    };
+    let allRecords = [];
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      const params = new URLSearchParams(window.location.search);
+      const rawKey = (params.get('key') || '').trim().toUpperCase();
+
+      loadBoardData();
+      if (rawKey) {
+        await validateUrlKey(rawKey);
+      }
+    });
+
+    async function validateUrlKey(rawKey) {
+      try {
+        const res = await fetch(API_URL + '?action=validateKey&key=' + encodeURIComponent(rawKey));
+        const data = await res.json();
+
+        if (data.revoked) {
+          document.getElementById('revokedBanner').classList.remove('hidden');
+          return;
+        }
+        if (!data.valid) {
+          document.getElementById('invalidKeyBanner').classList.remove('hidden');
+          return;
+        }
+
+        session = {
+          valid: true,
+          hexId: data.hexId,
+          keyType: data.keyType,
+          county: data.county
+        };
+
+        renderAuthenticatedUI();
+      } catch (err) {
+        document.getElementById('invalidKeyBanner').classList.remove('hidden');
+      }
+    }
+
+    function renderAuthenticatedUI() {
+      document.getElementById('authenticatedPortal').classList.remove('hidden');
+      document.getElementById('portalKeyBadge').textContent = session.hexId + ' • ' + session.county + ' County';
+      document.getElementById('portalKeyInline').textContent = session.hexId;
+      document.getElementById('authKeyInput').value = session.hexId;
+      document.getElementById('concernText').placeholder =
+        'Share what matters most to your family, neighborhood, or small business in ' + session.county + ' County...';
+
+      if (['PET', 'BUS', 'ADM', 'CAN'].includes(session.keyType)) {
+        document.getElementById('openReferralBtn').classList.remove('hidden');
+        document.getElementById('sponsorKeyInput').value = session.hexId;
+      }
+
+      if (session.keyType === 'CAN' || session.keyType === 'ADM') {
+        document.getElementById('adminConsole').classList.remove('hidden');
+        document.getElementById('adminKeyBadge').textContent = session.hexId;
+
+        if (session.keyType === 'CAN') {
+          document.getElementById('adminConsoleTitle').textContent = 'Candidate Command Console (CAN)';
+          document.getElementById('adminConsoleDesc').innerHTML =
+            'Master Candidate controls: Add verified users (<code>PET</code>, <code>BUS</code>, <code>REF</code>, or <code>ADM</code>), convert signed <code>REF</code> users to <code>PET</code>, or revoke any key’s privileges.';
+          const typeSelect = document.getElementById('newUserType');
+          if (!typeSelect.querySelector('option[value="ADM"]')) {
+            const opt = document.createElement('option');
+            opt.value = 'ADM';
+            opt.textContent = 'ADM (Campaign Admin)';
+            typeSelect.appendChild(opt);
+          }
+          document.getElementById('revokeBox').classList.remove('hidden');
+        } else {
+          document.getElementById('adminConsoleTitle').textContent = 'Campaign Admin Console (ADM)';
+          document.getElementById('adminConsoleDesc').innerHTML =
+            'Authorized Admin controls: Add verified users (<code>PET</code>, <code>BUS</code>, or <code>REF</code>) and convert signed <code>REF</code> users to <code>PET</code>.';
+        }
+      }
+    }
+
+    async function postAction(action, payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload })
+      });
+      const data = await res.json();
+      if (!res.ok || data.status === 'error') {
+        throw new Error(data.message || 'Request failed');
+      }
+      return data;
+    }
+
+    async function loadBoardData() {
+      try {
+        const res = await fetch(API_URL + '?action=getBoard');
+        const data = await res.json();
+        allRecords = data.records || [];
+        renderConsensus();
+        renderBoard();
+      } catch (err) {
+        document.getElementById('boardTableBody').innerHTML =
+          '<tr><td colspan="5" style="color:#b91c1c;">Unable to load constituent board: ' + escapeHtml(err.message) + '</td></tr>';
+      }
+    }
+
+    function renderConsensus() {
+      const container = document.getElementById('consensusContainer');
+      const totalLabel = document.getElementById('totalVoicesLabel');
+      const total = allRecords.length;
+
+      totalLabel.textContent = total + (total === 1 ? ' Verified Submission' : ' Verified Submissions');
+
+      if (total === 0) {
+        container.innerHTML = '<p style="color: var(--slate-500); margin: 0;">No submissions yet.</p>';
+        return;
+      }
+
+      const counts = {};
+      allRecords.forEach(function(item) {
+        const cat = item.category || 'Other District 6 Issue';
+        counts[cat] = (counts[cat] || 0) + 1;
+      });
+
+      const sorted = Object.keys(counts).sort(function(a, b) { return counts[b] - counts[a]; });
+
+      container.innerHTML = sorted.map(function(cat) {
+        const pct = Math.round((counts[cat] / total) * 100);
+        return (
+          '<div class="progress-item">' +
+            '<div class="progress-header"><span>' + escapeHtml(cat) + '</span><span>' + pct + '% (' + counts[cat] + ')</span></div>' +
+            '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function renderBoard() {
+      const tbody = document.getElementById('boardTableBody');
+      const selectedCounty = document.getElementById('filterCounty').value;
+      const selectedCategory = document.getElementById('filterCategory').value;
+
+      const filtered = allRecords.filter(function(r) {
+        return (selectedCounty === 'ALL' || r.county === selectedCounty) &&
+               (selectedCategory === 'ALL' || r.category === selectedCategory);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--slate-500); padding: 20px;">No constituent entries match the selected filters.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(function(r) {
+        let badgeClass = 'tag-pet';
+        if (r.hexId.startsWith('CAN-')) badgeClass = 'tag-can';
+        else if (r.hexId.startsWith('ADM-')) badgeClass = 'tag-adm';
+        else if (r.hexId.startsWith('BUS-')) badgeClass = 'tag-bus';
+        else if (r.hexId.startsWith('REF-')) badgeClass = 'tag-ref';
+
+        const replyHtml = r.reply
+          ? '<div class="candidate-reply">' + escapeHtml(r.reply) + '</div>'
+          : '<span class="awaiting-reply">Awaiting response from Rodney</span>';
+
+        return (
+          '<tr>' +
+            '<td><span class="tag-key ' + badgeClass + '">' + escapeHtml(r.hexId) + '</span><br><small style="color:#64748b;">' + escapeHtml(r.timestamp) + '</small></td>' +
+            '<td><strong>' + escapeHtml(r.county) + '</strong></td>' +
+            '<td>' + escapeHtml(r.category) + '</td>' +
+            '<td>' + escapeHtml(r.concern) + '</td>' +
+            '<td>' + replyHtml + '</td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    async function handleConcernSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitConcernBtn');
+      const feedback = document.getElementById('concernFeedback');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      feedback.className = 'alert';
+
+      try {
+        const res = await postAction('submitConcern', {
+          key: session.hexId,
+          category: document.getElementById('issueCategory').value,
+          concern: document.getElementById('concernText').value
+        });
+        document.getElementById('concernText').value = '';
+        showAlert(feedback, res.message, true);
+        loadBoardData();
+      } catch (err) {
+        showAlert(feedback, err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Post Concern to District 6 Board';
+      }
+    }
+
+    function toggleReferralPanel() {
+      const panel = document.getElementById('referralPanel');
+      if (panel) panel.classList.toggle('open');
+    }
+
+    async function handleReferralSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitReferralBtn');
+      const feedback = document.getElementById('referralFeedback');
+      btn.disabled = true;
+      btn.textContent = 'Sending Approval Request...';
+      feedback.className = 'alert';
+
+      try {
+        const res = await postAction('requestReferral', {
+          sponsorKey: session.hexId,
+          referredCounty: document.getElementById('referredCounty').value,
+          referredEmail: document.getElementById('referredEmail').value,
+          confirmedDistrict6: document.getElementById('district6Confirm').checked
+        });
+        document.getElementById('referralForm').reset();
+        document.getElementById('sponsorKeyInput').value = session.hexId;
+        showAlert(feedback, res.message, true);
+      } catch (err) {
+        showAlert(feedback, err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Referral for Candidate Approval';
+      }
+    }
+
+    async function handleAdminAddUser(e) {
+      e.preventDefault();
+      const btn = document.getElementById('adminAddBtn');
+      const feedback = document.getElementById('adminAddFeedback');
+      btn.disabled = true;
+      btn.textContent = 'Adding...';
+      feedback.className = 'alert';
+
+      try {
+        const res = await postAction('adminAddUser', {
+          actorKey: session.hexId,
+          newKeyType: document.getElementById('newUserType').value,
+          email: document.getElementById('newUserEmail').value,
+          county: document.getElementById('newUserCounty').value
+        });
+        document.getElementById('newUserEmail').value = '';
+        showAlert(feedback, res.message, true);
+      } catch (err) {
+        showAlert(feedback, err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Add User & Email Link';
+      }
+    }
+
+    async function handleConvertRef(e) {
+      e.preventDefault();
+      const btn = document.getElementById('convertRefBtn');
+      const feedback = document.getElementById('convertRefFeedback');
+      btn.disabled = true;
+      btn.textContent = 'Upgrading...';
+      feedback.className = 'alert';
+
+      try {
+        const res = await postAction('convertRefToPet', {
+          actorKey: session.hexId,
+          targetRefId: document.getElementById('convertRefInput').value
+        });
+        document.getElementById('convertRefInput').value = '';
+        showAlert(feedback, res.message, true);
+      } catch (err) {
+        showAlert(feedback, err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upgrade REF -> PET';
+      }
+    }
+
+    async function handleRevokeKey(e) {
+      e.preventDefault();
+      const btn = document.getElementById('revokeKeyBtn');
+      const feedback = document.getElementById('revokeKeyFeedback');
+      btn.disabled = true;
+      btn.textContent = 'Revoking...';
+      feedback.className = 'alert';
+
+      try {
+        const res = await postAction('revokeUserPrivileges', {
+          actorKey: session.hexId,
+          targetHexId: document.getElementById('revokeHexInput').value
+        });
+        document.getElementById('revokeHexInput').value = '';
+        showAlert(feedback, res.message, true);
+      } catch (err) {
+        showAlert(feedback, err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Revoke Privileges';
+      }
+    }
+
+    function showAlert(el, msg, isSuccess) {
+      el.textContent = msg;
+      el.className = 'alert ' + (isSuccess ? 'alert-success' : 'alert-error') + ' show';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
