@@ -198,13 +198,23 @@
     .alert-error { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
     .alert-warning { background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; }
 
+    .stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
     .consensus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px 24px; }
     .progress-header { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; color: var(--slate-700); }
     .progress-track { width: 100%; height: 10px; background: var(--slate-100); border-radius: 999px; overflow: hidden; }
     .progress-fill { height: 100%; background: var(--navy); border-radius: 999px; transition: width 0.4s ease; }
 
-    .filter-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
-    @media (max-width: 600px) { .filter-bar { grid-template-columns: 1fr; } }
+    .filter-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
     th { text-align: left; background: var(--slate-100); color: var(--navy); padding: 11px 12px; border-bottom: 2px solid var(--slate-200); white-space: nowrap; }
@@ -216,6 +226,18 @@
     .tag-pet { background: #dbeafe; color: #1e40af; }
     .tag-bus { background: #fef3c7; color: #92400e; }
     .tag-ref { background: #f3e8ff; color: #6b21a8; }
+
+    .v-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+    .v-verified { background: #dcfce7; color: #166534; }
+    .v-unverified { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
     .candidate-reply { background: #f0fdf4; border-left: 3px solid var(--green); padding: 8px 10px; border-radius: 4px; color: #14532d; font-size: 0.88rem; }
     .awaiting-reply { color: var(--slate-500); font-style: italic; font-size: 0.85rem; }
@@ -245,8 +267,8 @@
           100% independent of lobbyists, corporate PACs, and outside political machines.
         </div>
         <div class="pledge-card">
-          <strong>Verified Grassroots Voices</strong>
-          Every concern below comes from a verified District 6 constituent authorized by the campaign.
+          <strong>1 Hex ID = 1 Vote &amp; Open Filtering</strong>
+          Unweighted consensus with explicit Verified (<code>PET</code>/<code>BUS</code>) vs. Unverified (<code>REF</code>) filtering.
         </div>
       </div>
 
@@ -451,6 +473,9 @@
         <span>Live District 6 Issue Consensus</span>
         <span style="font-size: 0.85rem; font-weight: 500; color: var(--slate-500);" id="totalVoicesLabel">Loading voices...</span>
       </h2>
+      <div class="stats-strip" id="boardStatsStrip">
+        <span><strong>1 Hex ID = 1 Vote:</strong> Loading...</span>
+      </div>
       <div class="consensus-grid" id="consensusContainer">
         <p style="color: var(--slate-500);">Calculating District 6 priorities...</p>
       </div>
@@ -460,7 +485,7 @@
     <section class="card">
       <h2>Public Constituent Dataset &amp; Candidate Responses</h2>
       <p style="margin-top: 0; color: var(--slate-700); font-size: 0.92rem;">
-        Filter verified constituent concerns by county or issue category. No voter email addresses are stored or displayed on this board.
+        Filter constituent concerns by county, issue category, or verification status (<code>VERIFIED</code> petition signers &amp; business partners vs. <code>UNVERIFIED</code> referrals). No voter email addresses are stored or displayed on this board.
       </p>
 
       <div class="filter-bar">
@@ -489,6 +514,14 @@
             <option value="Healthcare & Prescription Costs">Healthcare &amp; Prescription Costs</option>
             <option value="Small Business & Local Economy">Small Business &amp; Local Economy</option>
             <option value="Other District 6 Issue">Other District 6 Issue</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterVerification">Verification Status</label>
+          <select id="filterVerification" onchange="renderBoard()">
+            <option value="ALL">All Entries (Verified &amp; Unverified)</option>
+            <option value="VERIFIED">Verified Only (PET &amp; BUS)</option>
+            <option value="UNVERIFIED">Unverified Only (REF Referrals)</option>
           </select>
         </div>
       </div>
@@ -536,6 +569,8 @@
       county: ''
     };
     let allRecords = [];
+    let consensusData = [];
+    let boardStats = null;
 
     document.addEventListener('DOMContentLoaded', async function() {
       const params = new URLSearchParams(window.location.search);
@@ -628,7 +663,9 @@
       try {
         const res = await fetch(API_URL + '?action=getBoard');
         const data = await res.json();
-        allRecords = data.records || [];
+        allRecords = data.entries || data.records || [];
+        consensusData = data.consensus || [];
+        boardStats = data.stats || null;
         renderConsensus();
         renderBoard();
       } catch (err) {
@@ -637,14 +674,43 @@
       }
     }
 
+    function getVerificationStatus(record) {
+      if (record.verificationStatus) return String(record.verificationStatus).toUpperCase();
+      const tier = String(record.tier || (record.hexId || '').split('-')[0] || '').toUpperCase();
+      return (tier === 'PET' || tier === 'BUS') ? 'VERIFIED' : 'UNVERIFIED';
+    }
+
     function renderConsensus() {
       const container = document.getElementById('consensusContainer');
       const totalLabel = document.getElementById('totalVoicesLabel');
-      const total = allRecords.length;
+      const statsStrip = document.getElementById('boardStatsStrip');
 
-      totalLabel.textContent = total + (total === 1 ? ' Verified Submission' : ' Verified Submissions');
+      const totalUnique = boardStats ? boardStats.totalUniqueVoters : allRecords.length;
+      totalLabel.textContent = totalUnique + (totalUnique === 1 ? ' Unique Vote (1 Hex ID = 1 Vote)' : ' Unique Votes (1 Hex ID = 1 Vote)');
 
-      if (total === 0) {
+      if (boardStats) {
+        statsStrip.innerHTML =
+          '<span><strong>Unique Voters:</strong> ' + boardStats.totalUniqueVoters + '</span>' +
+          '<span><strong>Verified (PET &amp; BUS):</strong> ' + boardStats.verifiedCount + '</span>' +
+          '<span><strong>Unverified (REF):</strong> ' + boardStats.unverifiedCount + '</span>' +
+          '<span><strong>Direct Replies:</strong> ' + boardStats.answered + ' / ' + (boardStats.answered + boardStats.queued) + '</span>';
+      } else {
+        statsStrip.innerHTML = '<span><strong>1 Hex ID = 1 Vote:</strong> Unweighted consensus across unique keys</span>';
+      }
+
+      if (consensusData.length > 0) {
+        container.innerHTML = consensusData.map(function(item) {
+          return (
+            '<div class="progress-item">' +
+              '<div class="progress-header"><span>' + escapeHtml(item.category) + '</span><span>' + item.pct + '% (' + item.votes + ' ' + (item.votes === 1 ? 'vote' : 'votes') + ')</span></div>' +
+              '<div class="progress-track"><div class="progress-fill" style="width:' + item.pct + '%;"></div></div>' +
+            '</div>'
+          );
+        }).join('');
+        return;
+      }
+
+      if (allRecords.length === 0) {
         container.innerHTML = '<p style="color: var(--slate-500); margin: 0;">No submissions yet.</p>';
         return;
       }
@@ -654,11 +720,10 @@
         const cat = item.category || 'Other District 6 Issue';
         counts[cat] = (counts[cat] || 0) + 1;
       });
-
       const sorted = Object.keys(counts).sort(function(a, b) { return counts[b] - counts[a]; });
 
       container.innerHTML = sorted.map(function(cat) {
-        const pct = Math.round((counts[cat] / total) * 100);
+        const pct = Math.round((counts[cat] / allRecords.length) * 100);
         return (
           '<div class="progress-item">' +
             '<div class="progress-header"><span>' + escapeHtml(cat) + '</span><span>' + pct + '% (' + counts[cat] + ')</span></div>' +
@@ -672,10 +737,13 @@
       const tbody = document.getElementById('boardTableBody');
       const selectedCounty = document.getElementById('filterCounty').value;
       const selectedCategory = document.getElementById('filterCategory').value;
+      const selectedVerification = document.getElementById('filterVerification').value;
 
       const filtered = allRecords.filter(function(r) {
+        const vStatus = getVerificationStatus(r);
         return (selectedCounty === 'ALL' || r.county === selectedCounty) &&
-               (selectedCategory === 'ALL' || r.category === selectedCategory);
+               (selectedCategory === 'ALL' || r.category === selectedCategory) &&
+               (selectedVerification === 'ALL' || vStatus === selectedVerification);
       });
 
       if (filtered.length === 0) {
@@ -690,13 +758,18 @@
         else if (r.hexId.startsWith('BUS-')) badgeClass = 'tag-bus';
         else if (r.hexId.startsWith('REF-')) badgeClass = 'tag-ref';
 
+        const vStatus = getVerificationStatus(r);
+        const vBadge = vStatus === 'VERIFIED'
+          ? '<span class="v-badge v-verified">VERIFIED</span>'
+          : '<span class="v-badge v-unverified">UNVERIFIED REF</span>';
+
         const replyHtml = r.reply
           ? '<div class="candidate-reply">' + escapeHtml(r.reply) + '</div>'
           : '<span class="awaiting-reply">Awaiting response from Rodney</span>';
 
         return (
           '<tr>' +
-            '<td><span class="tag-key ' + badgeClass + '">' + escapeHtml(r.hexId) + '</span><br><small style="color:#64748b;">' + escapeHtml(r.timestamp) + '</small></td>' +
+            '<td><span class="tag-key ' + badgeClass + '">' + escapeHtml(r.hexId) + '</span><br>' + vBadge + '<br><small style="color:#64748b;">' + escapeHtml(r.timestamp) + '</small></td>' +
             '<td><strong>' + escapeHtml(r.county) + '</strong></td>' +
             '<td>' + escapeHtml(r.category) + '</td>' +
             '<td>' + escapeHtml(r.concern) + '</td>' +
@@ -767,7 +840,7 @@
       const btn = document.getElementById('adminAddBtn');
       const feedback = document.getElementById('adminAddFeedback');
       btn.disabled = true;
-      btn.textContent = 'Adding...';
+      btn.textContent = 'Adding & Sending...';
       feedback.className = 'alert';
 
       try {
@@ -792,21 +865,22 @@
       const btn = document.getElementById('convertRefBtn');
       const feedback = document.getElementById('convertRefFeedback');
       btn.disabled = true;
-      btn.textContent = 'Upgrading...';
+      btn.textContent = 'Converting...';
       feedback.className = 'alert';
 
       try {
         const res = await postAction('convertRefToPet', {
           actorKey: session.hexId,
-          targetRefId: document.getElementById('convertRefInput').value
+          targetRefId: document.getElementById('convertRefInput').value.trim().toUpperCase()
         });
         document.getElementById('convertRefInput').value = '';
         showAlert(feedback, res.message, true);
+        loadBoardData();
       } catch (err) {
         showAlert(feedback, err.message, false);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Upgrade REF -> PET';
+        btn.textContent = 'Upgrade REF \u2192 PET';
       }
     }
 
@@ -821,7 +895,7 @@
       try {
         const res = await postAction('revokeUserPrivileges', {
           actorKey: session.hexId,
-          targetHexId: document.getElementById('revokeHexInput').value
+          targetHexId: document.getElementById('revokeHexInput').value.trim().toUpperCase()
         });
         document.getElementById('revokeHexInput').value = '';
         showAlert(feedback, res.message, true);
@@ -835,7 +909,7 @@
 
     function showAlert(el, msg, isSuccess) {
       el.textContent = msg;
-      el.className = 'alert ' + (isSuccess ? 'alert-success' : 'alert-error') + ' show';
+      el.className = 'alert show ' + (isSuccess ? 'alert-success' : 'alert-error');
     }
 
     function escapeHtml(str) {
