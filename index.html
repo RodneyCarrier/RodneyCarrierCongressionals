@@ -75,6 +75,66 @@
       font-weight: 500;
     }
 
+    /* Weekly Upcoming Events Banner */
+    .week-banner {
+      background: #ffffff;
+      border-bottom: 1px solid var(--slate-200);
+      padding: 14px 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .week-banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .week-banner-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--navy);
+    }
+    .week-pill {
+      background: #fee2e2;
+      color: var(--red);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .week-events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .week-event-card {
+      background: var(--slate-100);
+      border-left: 4px solid var(--red);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+    }
+    .week-event-time {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.82rem;
+    }
+    .week-event-title {
+      font-weight: 600;
+      color: var(--slate-900);
+      margin: 2px 0;
+    }
+    .week-event-loc {
+      color: var(--slate-700);
+      font-size: 0.8rem;
+    }
+
     main { padding: 28px 20px 48px; }
     .card {
       background: var(--white);
@@ -222,6 +282,7 @@
 
     .tag-key { font-family: monospace; font-weight: 700; padding: 2px 7px; border-radius: 4px; font-size: 0.84rem; display: inline-block; }
     .tag-can { background: #fee2e2; color: #991b1b; }
+    .tag-cat { background: #fce7f3; color: #9d174d; }
     .tag-adm { background: #e0e7ff; color: #3730a3; }
     .tag-pet { background: #dbeafe; color: #1e40af; }
     .tag-bus { background: #fef3c7; color: #92400e; }
@@ -283,6 +344,25 @@
       </div>
     </div>
   </header>
+
+  <!-- WEEKLY UPCOMING EVENTS BANNER -->
+  <section class="week-banner" id="weeklyScheduleBanner">
+    <div class="container">
+      <div class="week-banner-head">
+        <span class="week-banner-title">
+          <span class="week-pill">This Week</span>
+          Upcoming District 6 Petition Stops &amp; Community Schedule
+        </span>
+        <span style="font-size: 0.8rem; color: var(--slate-500);" id="scheduleStatusLabel">Loading weekly schedule...</span>
+      </div>
+      <div class="week-events-grid" id="weeklyEventsContainer">
+        <div class="week-event-card">
+          <div class="week-event-time">Checking District 6 calendar...</div>
+          <div class="week-event-loc">Petition stops &amp; town halls update live from our schedule sheet.</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <main class="container">
 
@@ -353,12 +433,12 @@
         <div class="admin-box hidden" id="revokeBox">
           <h3>3. Revoke Key Privileges (CAN Only)</h3>
           <p style="font-size: 0.85rem; color: var(--slate-500); margin-top: 0;">
-            Immediately disables login, posting, and referral privileges for any <code>ADM</code>, <code>PET</code>, <code>BUS</code>, or <code>REF</code> ID.
+            Immediately disables login, posting, and referral privileges for any <code>CAT</code>, <code>ADM</code>, <code>PET</code>, <code>BUS</code>, or <code>REF</code> ID.
           </p>
           <form onsubmit="handleRevokeKey(event)">
             <div class="form-group">
               <label for="revokeHexInput">Target Hex ID *</label>
-              <input type="text" id="revokeHexInput" placeholder="PET-A1B2C3" pattern="^(ADM|PET|BUS|REF)-[0-9A-Fa-f]{6}$" required />
+              <input type="text" id="revokeHexInput" placeholder="PET-A1B2C3" pattern="^(CAT|ADM|PET|BUS|REF)-[0-9A-Fa-f]{6}$" required />
             </div>
             <button type="submit" class="btn btn-referral" id="revokeKeyBtn">Revoke Privileges</button>
           </form>
@@ -617,7 +697,7 @@
       document.getElementById('concernText').placeholder =
         'Share what matters most to your family, neighborhood, or small business in ' + session.county + ' County...';
 
-      if (['PET', 'BUS', 'ADM', 'CAN'].includes(session.keyType)) {
+      if (['PET', 'BUS', 'ADM', 'CAT', 'CAN'].includes(session.keyType)) {
         document.getElementById('openReferralBtn').classList.remove('hidden');
         document.getElementById('sponsorKeyInput').value = session.hexId;
       }
@@ -629,13 +709,19 @@
         if (session.keyType === 'CAN') {
           document.getElementById('adminConsoleTitle').textContent = 'Candidate Command Console (CAN)';
           document.getElementById('adminConsoleDesc').innerHTML =
-            'Master Candidate controls: Add verified users (<code>PET</code>, <code>BUS</code>, <code>REF</code>, or <code>ADM</code>), convert signed <code>REF</code> users to <code>PET</code>, or revoke any key’s privileges.';
+            'Master Candidate controls: Add verified users (<code>PET</code>, <code>BUS</code>, <code>REF</code>, <code>CAT</code>, or <code>ADM</code>), convert signed <code>REF</code> users to <code>PET</code>, or revoke any key’s privileges.';
           const typeSelect = document.getElementById('newUserType');
           if (!typeSelect.querySelector('option[value="ADM"]')) {
-            const opt = document.createElement('option');
-            opt.value = 'ADM';
-            opt.textContent = 'ADM (Campaign Admin)';
-            typeSelect.appendChild(opt);
+            const optAdm = document.createElement('option');
+            optAdm.value = 'ADM';
+            optAdm.textContent = 'ADM (Campaign Admin)';
+            typeSelect.appendChild(optAdm);
+          }
+          if (!typeSelect.querySelector('option[value="CAT"]')) {
+            const optCat = document.createElement('option');
+            optCat.value = 'CAT';
+            optCat.textContent = 'CAT (Campaign Alert Team)';
+            typeSelect.appendChild(optCat);
           }
           document.getElementById('revokeBox').classList.remove('hidden');
         } else {
@@ -666,12 +752,39 @@
         allRecords = data.entries || data.records || [];
         consensusData = data.consensus || [];
         boardStats = data.stats || null;
+        renderWeeklySchedule(data.schedule || []);
         renderConsensus();
         renderBoard();
       } catch (err) {
         document.getElementById('boardTableBody').innerHTML =
           '<tr><td colspan="5" style="color:#b91c1c;">Unable to load constituent board: ' + escapeHtml(err.message) + '</td></tr>';
       }
+    }
+
+    function renderWeeklySchedule(events) {
+      const container = document.getElementById('weeklyEventsContainer');
+      const statusLabel = document.getElementById('scheduleStatusLabel');
+
+      if (!events || events.length === 0) {
+        statusLabel.textContent = 'Updated live';
+        container.innerHTML =
+          '<div class="week-event-card">' +
+            '<div class="week-event-time">District 6 Weekly Petition &amp; Listening Stops</div>' +
+            '<div class="week-event-loc">New weekly stops across Flagler, Putnam, Volusia, St. Johns, Marion &amp; Lake counties are posted here as scheduled.</div>' +
+          '</div>';
+        return;
+      }
+
+      statusLabel.textContent = events.length + (events.length === 1 ? ' Upcoming Event' : ' Upcoming Events');
+      container.innerHTML = events.map(function(ev) {
+        return (
+          '<div class="week-event-card">' +
+            '<div class="week-event-time">' + escapeHtml(ev.dayTime) + (ev.county ? ' • ' + escapeHtml(ev.county) + ' County' : '') + '</div>' +
+            '<div class="week-event-title">' + escapeHtml(ev.title) + '</div>' +
+            (ev.location ? '<div class="week-event-loc">' + escapeHtml(ev.location) + '</div>' : '') +
+          '</div>'
+        );
+      }).join('');
     }
 
     function getVerificationStatus(record) {
@@ -754,6 +867,7 @@
       tbody.innerHTML = filtered.map(function(r) {
         let badgeClass = 'tag-pet';
         if (r.hexId.startsWith('CAN-')) badgeClass = 'tag-can';
+        else if (r.hexId.startsWith('CAT-')) badgeClass = 'tag-cat';
         else if (r.hexId.startsWith('ADM-')) badgeClass = 'tag-adm';
         else if (r.hexId.startsWith('BUS-')) badgeClass = 'tag-bus';
         else if (r.hexId.startsWith('REF-')) badgeClass = 'tag-ref';
