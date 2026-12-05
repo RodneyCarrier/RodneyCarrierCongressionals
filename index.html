@@ -171,6 +171,29 @@
     }
     .admin-box h3 { margin-top: 0; font-size: 1.02rem; color: var(--navy); }
 
+    .reply-box {
+      margin-bottom: 18px;
+      border-left: 4px solid var(--green);
+    }
+    .reply-preview {
+      display: none;
+      background: var(--slate-100);
+      border-left: 4px solid var(--navy);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .reply-preview-meta {
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .reply-preview-text {
+      white-space: pre-wrap;
+      color: var(--slate-900);
+    }
+
     .key-pill {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       background: var(--slate-100);
@@ -213,6 +236,7 @@
     .btn-referral { background: var(--red); color: var(--white); }
     .btn-referral:hover { background: var(--red-hover); }
     .btn-dark { background: #1e293b; color: #fff; }
+    .btn-sm { padding: 4px 10px; font-size: 0.78rem; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .portal-actions {
@@ -374,7 +398,7 @@
       <strong>Unrecognized Voter Link:</strong> The login key in your URL could not be verified. Please open the exact magic link sent to your email address.
     </div>
 
-    <!-- CANDIDATE (CAN) & ADMIN (ADM) CONTROL CONSOLE -->
+    <!-- CANDIDATE (CAN), ALERT TEAM (CAT) & ADMIN (ADM) CONTROL CONSOLE -->
     <section class="card admin-console hidden" id="adminConsole">
       <h2>
         <span id="adminConsoleTitle">Candidate Command Console</span>
@@ -382,7 +406,28 @@
       </h2>
       <p id="adminConsoleDesc" style="margin-top: 0; font-size: 0.9rem; color: var(--slate-700);"></p>
 
-      <div class="admin-grid">
+      <!-- DIRECT CONSTITUENT RESPONSE PANEL -->
+      <div class="admin-box reply-box" id="candidateReplyBox">
+        <h3>Respond to Constituent Concern</h3>
+        <div id="replyConcernPreview" class="reply-preview">
+          <div class="reply-preview-meta" id="replyPreviewMeta"></div>
+          <div class="reply-preview-text" id="replyPreviewText"></div>
+        </div>
+        <form onsubmit="handleCandidateReplySubmit(event)">
+          <div class="form-group">
+            <label for="replyTargetHexInput">Constituent Voter Key *</label>
+            <input type="text" id="replyTargetHexInput" placeholder="PET-123456" oninput="updateReplyPreview(false)" required />
+          </div>
+          <div class="form-group">
+            <label for="candidateReplyText">Rodney Carrier’s Official Response *</label>
+            <textarea id="candidateReplyText" maxlength="2000" placeholder="Write your official response to appear publicly alongside this constituent's concern..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" id="submitReplyBtn">Publish Official Response</button>
+        </form>
+        <div id="candidateReplyFeedback" class="alert"></div>
+      </div>
+
+      <div class="admin-grid" id="adminManagementGrid">
         <div class="admin-box">
           <h3>1. Add Verified User &amp; Send Link</h3>
           <form onsubmit="handleAdminAddUser(event)">
@@ -651,14 +696,19 @@
     let allRecords = [];
     let consensusData = [];
     let boardStats = null;
+    let pendingRespondTo = '';
 
     document.addEventListener('DOMContentLoaded', async function() {
       const params = new URLSearchParams(window.location.search);
       const rawKey = (params.get('key') || '').trim().toUpperCase();
+      pendingRespondTo = (params.get('respondTo') || '').trim().toUpperCase();
 
-      loadBoardData();
+      await loadBoardData();
       if (rawKey) {
         await validateUrlKey(rawKey);
+      }
+      if (pendingRespondTo) {
+        openResponseForHex(pendingRespondTo);
       }
     });
 
@@ -684,6 +734,7 @@
         };
 
         renderAuthenticatedUI();
+        renderBoard();
       } catch (err) {
         document.getElementById('invalidKeyBanner').classList.remove('hidden');
       }
@@ -702,14 +753,14 @@
         document.getElementById('sponsorKeyInput').value = session.hexId;
       }
 
-      if (session.keyType === 'CAN' || session.keyType === 'ADM') {
+      if (['CAN', 'CAT', 'ADM'].includes(session.keyType)) {
         document.getElementById('adminConsole').classList.remove('hidden');
         document.getElementById('adminKeyBadge').textContent = session.hexId;
 
         if (session.keyType === 'CAN') {
           document.getElementById('adminConsoleTitle').textContent = 'Candidate Command Console (CAN)';
           document.getElementById('adminConsoleDesc').innerHTML =
-            'Master Candidate controls: Add verified users (<code>PET</code>, <code>BUS</code>, <code>REF</code>, <code>CAT</code>, or <code>ADM</code>), convert signed <code>REF</code> users to <code>PET</code>, or revoke any key’s privileges.';
+            'Master Candidate controls: Respond directly to constituent concerns, add verified users (<code>PET</code>, <code>BUS</code>, <code>REF</code>, <code>CAT</code>, or <code>ADM</code>), convert signed <code>REF</code> users to <code>PET</code>, or revoke any key’s privileges.';
           const typeSelect = document.getElementById('newUserType');
           if (!typeSelect.querySelector('option[value="ADM"]')) {
             const optAdm = document.createElement('option');
@@ -724,11 +775,81 @@
             typeSelect.appendChild(optCat);
           }
           document.getElementById('revokeBox').classList.remove('hidden');
+        } else if (session.keyType === 'CAT') {
+          document.getElementById('adminConsoleTitle').textContent = 'Campaign Alert Team Response Console (CAT)';
+          document.getElementById('adminConsoleDesc').textContent =
+            'Review constituent submissions and publish Rodney Carrier’s official response directly to the Public Board.';
+          document.getElementById('adminManagementGrid').classList.add('hidden');
         } else {
           document.getElementById('adminConsoleTitle').textContent = 'Campaign Admin Console (ADM)';
           document.getElementById('adminConsoleDesc').innerHTML =
-            'Authorized Admin controls: Add verified users (<code>PET</code>, <code>BUS</code>, or <code>REF</code>) and convert signed <code>REF</code> users to <code>PET</code>.';
+            'Authorized Admin controls: Respond to constituent concerns, add verified users (<code>PET</code>, <code>BUS</code>, or <code>REF</code>), and convert signed <code>REF</code> users to <code>PET</code>.';
         }
+      }
+    }
+
+    function openResponseForHex(hexId) {
+      const cleanHex = String(hexId || '').trim().toUpperCase();
+      if (!cleanHex) return;
+
+      const input = document.getElementById('replyTargetHexInput');
+      if (input) input.value = cleanHex;
+      updateReplyPreview(true);
+
+      const consoleEl = document.getElementById('adminConsole');
+      if (consoleEl && !consoleEl.classList.contains('hidden')) {
+        consoleEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const textarea = document.getElementById('candidateReplyText');
+        if (textarea) textarea.focus();
+      }
+    }
+
+    function updateReplyPreview(overwriteReply) {
+      const targetHex = (document.getElementById('replyTargetHexInput').value || '').trim().toUpperCase();
+      const previewBox = document.getElementById('replyConcernPreview');
+      const metaEl = document.getElementById('replyPreviewMeta');
+      const textEl = document.getElementById('replyPreviewText');
+      const replyInput = document.getElementById('candidateReplyText');
+
+      const match = allRecords.find(function(r) {
+        return r.hexId === targetHex;
+      });
+
+      if (!match) {
+        previewBox.style.display = 'none';
+        return;
+      }
+
+      metaEl.textContent = match.hexId + ' • ' + match.county + ' County • ' + match.category + ' (' + match.timestamp + ')';
+      textEl.textContent = match.concern;
+      if (overwriteReply || (match.reply && !replyInput.value)) {
+        replyInput.value = match.reply || '';
+      }
+      previewBox.style.display = 'block';
+    }
+
+    async function handleCandidateReplySubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitReplyBtn');
+      const feedback = document.getElementById('candidateReplyFeedback');
+      btn.disabled = true;
+      btn.textContent = 'Publishing Response...';
+      feedback.className = 'alert';
+
+      try {
+        const res = await postAction('postCandidateReply', {
+          actorKey: session.hexId,
+          targetHexId: document.getElementById('replyTargetHexInput').value.trim().toUpperCase(),
+          replyText: document.getElementById('candidateReplyText').value
+        });
+        showAlert(feedback, res.message, true);
+        await loadBoardData();
+        updateReplyPreview(false);
+      } catch (err) {
+        showAlert(feedback, err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Publish Official Response';
       }
     }
 
@@ -777,9 +898,14 @@
 
       statusLabel.textContent = events.length + (events.length === 1 ? ' Upcoming Event' : ' Upcoming Events');
       container.innerHTML = events.map(function(ev) {
+        const hasDateInTime = ev.dateLabel && ev.dayTime && ev.dayTime.toLowerCase().indexOf(ev.dateLabel.toLowerCase()) !== -1;
+        const whenText = (ev.dateLabel && !hasDateInTime)
+          ? (ev.dayTime ? ev.dateLabel + ' • ' + ev.dayTime : ev.dateLabel)
+          : (ev.dayTime || ev.dateLabel || '');
+
         return (
           '<div class="week-event-card">' +
-            '<div class="week-event-time">' + escapeHtml(ev.dayTime) + (ev.county ? ' • ' + escapeHtml(ev.county) + ' County' : '') + '</div>' +
+            '<div class="week-event-time">' + escapeHtml(whenText) + (ev.county ? ' • ' + escapeHtml(ev.county) + ' County' : '') + '</div>' +
             '<div class="week-event-title">' + escapeHtml(ev.title) + '</div>' +
             (ev.location ? '<div class="week-event-loc">' + escapeHtml(ev.location) + '</div>' : '') +
           '</div>'
@@ -787,109 +913,95 @@
       }).join('');
     }
 
-    function getVerificationStatus(record) {
-      if (record.verificationStatus) return String(record.verificationStatus).toUpperCase();
-      const tier = String(record.tier || (record.hexId || '').split('-')[0] || '').toUpperCase();
-      return (tier === 'PET' || tier === 'BUS') ? 'VERIFIED' : 'UNVERIFIED';
-    }
-
     function renderConsensus() {
       const container = document.getElementById('consensusContainer');
       const totalLabel = document.getElementById('totalVoicesLabel');
       const statsStrip = document.getElementById('boardStatsStrip');
 
-      const totalUnique = boardStats ? boardStats.totalUniqueVoters : allRecords.length;
-      totalLabel.textContent = totalUnique + (totalUnique === 1 ? ' Unique Vote (1 Hex ID = 1 Vote)' : ' Unique Votes (1 Hex ID = 1 Vote)');
+      const total = boardStats ? boardStats.totalUniqueVoters : allRecords.length;
+      const verified = boardStats ? boardStats.verifiedCount : allRecords.filter(r => r.verificationStatus === 'VERIFIED').length;
+      const unverified = boardStats ? boardStats.unverifiedCount : allRecords.filter(r => r.verificationStatus !== 'VERIFIED').length;
+      const answered = boardStats ? boardStats.answered : allRecords.filter(r => r.reply).length;
 
-      if (boardStats) {
-        statsStrip.innerHTML =
-          '<span><strong>Unique Voters:</strong> ' + boardStats.totalUniqueVoters + '</span>' +
-          '<span><strong>Verified (PET &amp; BUS):</strong> ' + boardStats.verifiedCount + '</span>' +
-          '<span><strong>Unverified (REF):</strong> ' + boardStats.unverifiedCount + '</span>' +
-          '<span><strong>Direct Replies:</strong> ' + boardStats.answered + ' / ' + (boardStats.answered + boardStats.queued) + '</span>';
-      } else {
-        statsStrip.innerHTML = '<span><strong>1 Hex ID = 1 Vote:</strong> Unweighted consensus across unique keys</span>';
-      }
+      totalLabel.textContent = total + ' Unique Voter ' + (total === 1 ? 'Key' : 'Keys');
+      statsStrip.innerHTML =
+        '<span><strong>Unique Voters:</strong> ' + total + '</span>' +
+        '<span><strong>Verified (PET/BUS):</strong> ' + verified + '</span>' +
+        '<span><strong>Unverified (REF):</strong> ' + unverified + '</span>' +
+        '<span><strong>Answered by Rodney:</strong> ' + answered + '</span>';
 
-      if (consensusData.length > 0) {
-        container.innerHTML = consensusData.map(function(item) {
-          return (
-            '<div class="progress-item">' +
-              '<div class="progress-header"><span>' + escapeHtml(item.category) + '</span><span>' + item.pct + '% (' + item.votes + ' ' + (item.votes === 1 ? 'vote' : 'votes') + ')</span></div>' +
-              '<div class="progress-track"><div class="progress-fill" style="width:' + item.pct + '%;"></div></div>' +
-            '</div>'
-          );
-        }).join('');
+      if (total === 0) {
+        container.innerHTML = '<p style="color: var(--slate-500);">No submissions recorded yet. Verified District 6 petitioners will appear here in real time.</p>';
         return;
       }
 
-      if (allRecords.length === 0) {
-        container.innerHTML = '<p style="color: var(--slate-500); margin: 0;">No submissions yet.</p>';
-        return;
-      }
+      const items = consensusData.length > 0
+        ? consensusData
+        : Object.entries(allRecords.reduce((acc, r) => {
+            acc[r.category] = (acc[r.category] || 0) + 1;
+            return acc;
+          }, {})).map(([category, votes]) => ({
+            category,
+            votes,
+            pct: Math.round((votes / total) * 100)
+          })).sort((a, b) => b.votes - a.votes);
 
-      const counts = {};
-      allRecords.forEach(function(item) {
-        const cat = item.category || 'Other District 6 Issue';
-        counts[cat] = (counts[cat] || 0) + 1;
-      });
-      const sorted = Object.keys(counts).sort(function(a, b) { return counts[b] - counts[a]; });
-
-      container.innerHTML = sorted.map(function(cat) {
-        const pct = Math.round((counts[cat] / allRecords.length) * 100);
-        return (
-          '<div class="progress-item">' +
-            '<div class="progress-header"><span>' + escapeHtml(cat) + '</span><span>' + pct + '% (' + counts[cat] + ')</span></div>' +
-            '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
-          '</div>'
-        );
-      }).join('');
+      container.innerHTML = items.map(item =>
+        '<div>' +
+          '<div class="progress-header"><span>' + escapeHtml(item.category) + '</span><span>' + item.votes + ' (' + item.pct + '%)</span></div>' +
+          '<div class="progress-track"><div class="progress-fill" style="width:' + item.pct + '%"></div></div>' +
+        '</div>'
+      ).join('');
     }
 
     function renderBoard() {
+      const countyFilter = document.getElementById('filterCounty').value;
+      const categoryFilter = document.getElementById('filterCategory').value;
+      const verifyFilter = document.getElementById('filterVerification').value;
       const tbody = document.getElementById('boardTableBody');
-      const selectedCounty = document.getElementById('filterCounty').value;
-      const selectedCategory = document.getElementById('filterCategory').value;
-      const selectedVerification = document.getElementById('filterVerification').value;
 
-      const filtered = allRecords.filter(function(r) {
-        const vStatus = getVerificationStatus(r);
-        return (selectedCounty === 'ALL' || r.county === selectedCounty) &&
-               (selectedCategory === 'ALL' || r.category === selectedCategory) &&
-               (selectedVerification === 'ALL' || vStatus === selectedVerification);
+      const filtered = allRecords.filter(r => {
+        const matchCounty = (countyFilter === 'ALL' || r.county === countyFilter);
+        const matchCat = (categoryFilter === 'ALL' || r.category === categoryFilter);
+        const matchVer = (verifyFilter === 'ALL' || r.verificationStatus === verifyFilter);
+        return matchCounty && matchCat && matchVer;
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--slate-500); padding: 20px;">No constituent entries match the selected filters.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--slate-500);padding:24px;">No constituent entries match the selected filters.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = filtered.map(function(r) {
-        let badgeClass = 'tag-pet';
-        if (r.hexId.startsWith('CAN-')) badgeClass = 'tag-can';
-        else if (r.hexId.startsWith('CAT-')) badgeClass = 'tag-cat';
-        else if (r.hexId.startsWith('ADM-')) badgeClass = 'tag-adm';
-        else if (r.hexId.startsWith('BUS-')) badgeClass = 'tag-bus';
-        else if (r.hexId.startsWith('REF-')) badgeClass = 'tag-ref';
+      const canRespond = ['CAN', 'CAT', 'ADM'].includes(session.keyType);
 
-        const vStatus = getVerificationStatus(r);
-        const vBadge = vStatus === 'VERIFIED'
+      tbody.innerHTML = filtered.map(r => {
+        const prefix = (r.tier || (r.hexId || '').split('-')[0] || 'PET').toUpperCase();
+        const tagClass =
+          prefix === 'CAN' ? 'tag-can' :
+          prefix === 'CAT' ? 'tag-cat' :
+          prefix === 'ADM' ? 'tag-adm' :
+          prefix === 'BUS' ? 'tag-bus' :
+          prefix === 'REF' ? 'tag-ref' : 'tag-pet';
+
+        const vBadge = r.verificationStatus === 'VERIFIED'
           ? '<span class="v-badge v-verified">VERIFIED</span>'
-          : '<span class="v-badge v-unverified">UNVERIFIED REF</span>';
+          : '<span class="v-badge v-unverified">UNVERIFIED</span>';
 
-        const replyHtml = r.reply
+        const respondBtnHtml = canRespond
+          ? '<div style="margin-top:6px;"><button type="button" class="btn btn-dark btn-sm" onclick="openResponseForHex(\'' + escapeHtml(r.hexId) + '\')">' + (r.reply ? 'Edit Response' : 'Respond') + '</button></div>'
+          : '';
+
+        const replyHtml = (r.reply
           ? '<div class="candidate-reply">' + escapeHtml(r.reply) + '</div>'
-          : '<span class="awaiting-reply">Awaiting response from Rodney</span>';
+          : '<span class="awaiting-reply">Awaiting response from Rodney</span>') + respondBtnHtml;
 
-        return (
-          '<tr>' +
-            '<td><span class="tag-key ' + badgeClass + '">' + escapeHtml(r.hexId) + '</span><br>' + vBadge + '<br><small style="color:#64748b;">' + escapeHtml(r.timestamp) + '</small></td>' +
-            '<td><strong>' + escapeHtml(r.county) + '</strong></td>' +
-            '<td>' + escapeHtml(r.category) + '</td>' +
-            '<td>' + escapeHtml(r.concern) + '</td>' +
-            '<td>' + replyHtml + '</td>' +
-          '</tr>'
-        );
+        return '<tr>' +
+          '<td><span class="tag-key ' + tagClass + '">' + escapeHtml(r.hexId) + '</span><br>' + vBadge + '<br><small style="color:var(--slate-500);">' + escapeHtml(r.timestamp) + '</small></td>' +
+          '<td><strong>' + escapeHtml(r.county) + '</strong></td>' +
+          '<td>' + escapeHtml(r.category) + '</td>' +
+          '<td>' + escapeHtml(r.concern) + '</td>' +
+          '<td>' + replyHtml + '</td>' +
+        '</tr>';
       }).join('');
     }
 
@@ -898,7 +1010,7 @@
       const btn = document.getElementById('submitConcernBtn');
       const feedback = document.getElementById('concernFeedback');
       btn.disabled = true;
-      btn.textContent = 'Submitting...';
+      btn.textContent = 'Posting to Board...';
       feedback.className = 'alert';
 
       try {
@@ -907,9 +1019,10 @@
           category: document.getElementById('issueCategory').value,
           concern: document.getElementById('concernText').value
         });
-        document.getElementById('concernText').value = '';
         showAlert(feedback, res.message, true);
-        loadBoardData();
+        document.getElementById('concernForm').reset();
+        document.getElementById('authKeyInput').value = session.hexId;
+        await loadBoardData();
       } catch (err) {
         showAlert(feedback, err.message, false);
       } finally {
@@ -919,8 +1032,7 @@
     }
 
     function toggleReferralPanel() {
-      const panel = document.getElementById('referralPanel');
-      if (panel) panel.classList.toggle('open');
+      document.getElementById('referralPanel').classList.toggle('open');
     }
 
     async function handleReferralSubmit(e) {
@@ -928,19 +1040,19 @@
       const btn = document.getElementById('submitReferralBtn');
       const feedback = document.getElementById('referralFeedback');
       btn.disabled = true;
-      btn.textContent = 'Sending Approval Request...';
+      btn.textContent = 'Sending Referral Request...';
       feedback.className = 'alert';
 
       try {
         const res = await postAction('requestReferral', {
           sponsorKey: session.hexId,
+          referredEmail: document.getElementById('referredEmail').value.trim(),
           referredCounty: document.getElementById('referredCounty').value,
-          referredEmail: document.getElementById('referredEmail').value,
           confirmedDistrict6: document.getElementById('district6Confirm').checked
         });
+        showAlert(feedback, res.message, true);
         document.getElementById('referralForm').reset();
         document.getElementById('sponsorKeyInput').value = session.hexId;
-        showAlert(feedback, res.message, true);
       } catch (err) {
         showAlert(feedback, err.message, false);
       } finally {
@@ -954,18 +1066,18 @@
       const btn = document.getElementById('adminAddBtn');
       const feedback = document.getElementById('adminAddFeedback');
       btn.disabled = true;
-      btn.textContent = 'Adding & Sending...';
+      btn.textContent = 'Adding User...';
       feedback.className = 'alert';
 
       try {
         const res = await postAction('adminAddUser', {
           actorKey: session.hexId,
           newKeyType: document.getElementById('newUserType').value,
-          email: document.getElementById('newUserEmail').value,
+          email: document.getElementById('newUserEmail').value.trim(),
           county: document.getElementById('newUserCounty').value
         });
-        document.getElementById('newUserEmail').value = '';
         showAlert(feedback, res.message, true);
+        e.target.reset();
       } catch (err) {
         showAlert(feedback, err.message, false);
       } finally {
@@ -979,7 +1091,7 @@
       const btn = document.getElementById('convertRefBtn');
       const feedback = document.getElementById('convertRefFeedback');
       btn.disabled = true;
-      btn.textContent = 'Converting...';
+      btn.textContent = 'Upgrading...';
       feedback.className = 'alert';
 
       try {
@@ -987,14 +1099,13 @@
           actorKey: session.hexId,
           targetRefId: document.getElementById('convertRefInput').value.trim().toUpperCase()
         });
-        document.getElementById('convertRefInput').value = '';
         showAlert(feedback, res.message, true);
-        loadBoardData();
+        e.target.reset();
       } catch (err) {
         showAlert(feedback, err.message, false);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Upgrade REF \u2192 PET';
+        btn.textContent = 'Upgrade REF → PET';
       }
     }
 
@@ -1011,8 +1122,8 @@
           actorKey: session.hexId,
           targetHexId: document.getElementById('revokeHexInput').value.trim().toUpperCase()
         });
-        document.getElementById('revokeHexInput').value = '';
         showAlert(feedback, res.message, true);
+        e.target.reset();
       } catch (err) {
         showAlert(feedback, err.message, false);
       } finally {
