@@ -6,7 +6,7 @@
 <title>Rodney Carrier for U.S. House (FL-06) | Constituent Portal</title>
 <meta name="description" content="Share your concerns, vote on district priorities, and meet Rodney in person.">
 <style>
-:root{--navy:#0f294a;--navy2:#1b4272;--red:#b91c1c;--ink:#1f2937;--mut:#5b6472;--line:#d6dbe3;--bg:#eef1f6;--card:#fff;--gray:#9aa3b2}
+:root{--navy:#0f294a;--navy2:#1b4272;--red:#b91c1c;--ink:#1f2937;--mut:#5b6472;--line:#d6dbe3;--bg:#eef1f6;--card:#fff;--gray:#64748b}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -30,10 +30,25 @@ section.card{background:var(--card);border:1px solid var(--line);border-radius:1
 .cg{margin:12px 0 4px}.cg h3{font-size:1.05rem;border-bottom:2px solid var(--red);display:inline-block;margin-bottom:6px}
 .stop{padding:8px 0;border-bottom:1px solid var(--line)}.stop:last-child{border:0}.stop b{color:var(--navy)}
 .brief{padding:10px 0;border-bottom:1px solid var(--line)}.brief:last-child{border:0}.brief small{color:var(--mut)}
-.row{margin:12px 0}
-.row .name{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.95rem}
-.bar{display:flex;height:18px;background:#e5e8ee;border-radius:9px;overflow:hidden;margin-top:4px}
-.bar .v{background:var(--navy)}
+.row{margin:14px 0;padding-bottom:12px;border-bottom:1px solid #eef1f6}
+.row:last-child{border-bottom:0}
+.row .name{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:.98rem;margin-bottom:6px}
+.lines{display:flex;flex-direction:column;gap:5px}
+.lineItem{display:grid;grid-template-columns:138px 1fr auto;gap:8px;align-items:center;font-size:.84rem}
+@media(max-width:560px){.lineItem{grid-template-columns:110px 1fr auto}}
+.lineLbl{color:var(--mut);font-weight:600;white-space:nowrap}
+.track{height:10px;background:#e5e8ee;border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px}
+.fill.v{background:var(--navy)}
+.fill.c{background:var(--red)}
+.fill.u{background:var(--gray)}
+.lineVal{font-weight:600;color:var(--ink);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.84rem;color:var(--mut);margin:6px 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.tierBar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#f3f6fa;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0 12px}
+.tierBar label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:.92rem;cursor:pointer}
+.tierBar .swatch{display:inline-block;width:11px;height:11px;border-radius:3px}
 button,.btn{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:11px 18px;font-weight:700;background:var(--red);color:#fff}
 button:hover{background:#991b1b}button.sec{background:var(--navy)}button.sec:hover{background:var(--navy2)}
 button.ghost{background:none;color:var(--navy2);padding:4px 0;text-decoration:underline;font-weight:600}
@@ -74,10 +89,10 @@ footer{background:var(--navy);color:#dbe4f2;text-align:center;padding:20px 16px;
 <main class="wrap">
   <section class="card" id="gate">
     <h2>Share a Concern</h2>
-    <p class="note" style="margin-top:0">Sign in with your private email link to post concerns and vote on the Public Board. You can post as many concerns as you have.</p>
+    <p class="note" style="margin-top:0">Sign in with your private email link or saved token to post concerns and vote on the Public Board. You can post as many concerns as you have.</p>
     <div id="stepKey">
       <label for="keyIn">Your private access token</label>
-      <input type="text" id="keyIn" autocomplete="off" spellcheck="false" placeholder="Open your email link, or paste the token here">
+      <input type="text" id="keyIn" autocomplete="off" spellcheck="false" placeholder="Open your email link, or paste your saved token here">
       <p><button id="keyBtn">Sign in</button></p><div id="keyMsg" role="status"></div>
     </div>
     <div id="signed" class="who" hidden><span id="whoTxt"></span><button class="ghost" id="outBtn">Sign out</button></div>
@@ -90,7 +105,13 @@ footer{background:var(--navy);color:#dbe4f2;text-align:center;padding:20px 16px;
     </form>
   </section>
 
-  <section class="card" id="board"><h2>Public Board (Ranked by Votes)</h2>
+  <section class="card" id="board">
+    <h2>Public Board (Ranked by Votes)</h2>
+    <div class="tierBar" role="group" aria-label="Filter Public Board by verification status">
+      <span class="note" style="font-weight:700;color:var(--navy)">Show:</span>
+      <label><input type="checkbox" id="bVer" checked><span class="swatch" style="background:var(--navy)"></span>Verified (PET / BUS / Staff)</label>
+      <label><input type="checkbox" id="bUnv" checked><span class="swatch" style="background:var(--gray)"></span>Unverified (Referred / REF)</label>
+    </div>
     <div class="toolbar">
       <div><label for="q" class="note" style="margin:0">Search</label><input type="text" id="q" placeholder="Search concerns"></div>
       <div><label for="fC" class="note" style="margin:0">County</label><select id="fC"></select></div>
@@ -100,10 +121,22 @@ footer{background:var(--navy);color:#dbe4f2;text-align:center;padding:20px 16px;
     <p style="text-align:center"><button id="moreBtn" class="sec" hidden>Show more</button></p>
   </section>
 
-  <section class="card" id="ranking"><h2>Category Ranking (by Votes)</h2>
+  <section class="card" id="ranking">
+    <h2>Category Ranking (by Votes)</h2>
+    <div class="tierBar" role="group" aria-label="Filter Category Ranking by verification status">
+      <span class="note" style="font-weight:700;color:var(--navy)">Count:</span>
+      <label><input type="checkbox" id="cVer" checked><span class="swatch" style="background:var(--navy)"></span>Verified votes (1.0)</label>
+      <label><input type="checkbox" id="cUnv" checked><span class="swatch" style="background:var(--gray)"></span>Unverified / Referred votes (0.5)</label>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--navy)"></i>Verified votes only</span>
+      <span><i style="background:var(--red)"></i>Verified + Unverified combined</span>
+      <span><i style="background:var(--gray)"></i>Unverified (REF) votes only</span>
+    </div>
     <div id="rankList" aria-live="polite">Loading&hellip;</div>
     <p class="note" id="statsLine"></p><div class="chips dark" id="cChips"></div>
-    <p class="note">Verified participants' votes count as 1.0; referred (REF) participants' votes count as 0.5.</p></section>
+    <p class="note">Use the checkboxes above to filter which vote tiers are included in the ranking order.</p>
+  </section>
 
   <section class="card" id="sched"><h2>Meet Rodney in Person</h2><div id="schedList" aria-live="polite">Loading schedule&hellip;</div>
     <p class="note">Come sign the petition in person. If you were referred (REF), ask a campaign team member to upgrade your key to PET.</p></section>
@@ -151,6 +184,7 @@ const COUNTIES = ['Flagler','Putnam','Volusia','St. Johns','Marion','Lake'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+const round1 = n => Math.round(n * 10) / 10;
 const PAGE = 20;
 let S = { token:'', respondTo:'', role:'', id:'', county:'', data:null, shown:PAGE, myVotes:{} };
 
@@ -194,45 +228,99 @@ function renderBriefs(list){
     '<div class="brief"><small>'+esc(b.label)+'</small><h3 style="font-size:1.1rem;margin:2px 0">'+esc(b.headline)+'</h3><div>'+esc(b.summary)+'</div></div>').join('')
     : '<p class="note">No updates right now.</p>';
 }
-function renderRanking(d){
-  const rows = d.consensus || [];
-  $('rankList').innerHTML = rows.map(c =>
-    '<div class="row"><div class="name"><span>#'+esc(c.rank)+' '+esc(c.category)+'</span><span>'+esc(c.votes)+' vote'+(c.votes===1?'':'s')+' ('+esc(c.pct)+'%)</span></div>'+
-    '<div class="bar"><span class="v" style="width:'+Number(c.pct||0)+'%"></span></div>'+
-    '<div class="note">'+esc(c.posts)+' concern'+(c.posts===1?'':'s')+'</div></div>').join('');
-  const st = d.stats || {};
-  $('statsLine').textContent = (st.total||0) + ' concerns · ' + (st.totalVotes||0) + ' total vote weight · ' + (st.answered||0) + ' answered';
-  $('cChips').innerHTML = (d.counties||[]).map(c => '<span class="chip">'+esc(c.county)+': '+esc(c.total)+'</span>').join('');
+
+function renderRanking(){
+  if (!S.data) return;
+  const showV = $('cVer').checked, showU = $('cUnv').checked;
+  if (!showV && !showU) {
+    $('rankList').innerHTML = '<p class="note">Select Verified and/or Unverified above to view category rankings.</p>';
+    $('statsLine').textContent = '';
+    return;
+  }
+  const rows = (S.data.consensus || []).map(c => {
+    const vW = round1(Number(c.vVotes != null ? c.vVotes : (c.votes || 0)));
+    const rW = round1(Number(c.rVotes || 0));
+    const combW = round1(vW + rW);
+    const activeW = round1((showV ? vW : 0) + (showU ? rW : 0));
+    const vP = showV ? Number(c.vPosts != null ? c.vPosts : (c.posts || 0)) : 0;
+    const rP = showU ? Number(c.rPosts || 0) : 0;
+    return { category: c.category, vW, rW, combW, activeW, posts: vP + rP };
+  });
+  const maxVal = Math.max(1, ...rows.map(r => Math.max(r.vW, r.rW, r.combW)));
+  const totalActiveW = round1(rows.reduce((s, r) => s + r.activeW, 0));
+  rows.sort((a, b) => b.activeW - a.activeW || b.combW - a.combW || b.posts - a.posts);
+  rows.forEach(r => { r.rank = 1 + rows.filter(o => o.activeW > r.activeW).length; });
+
+  $('rankList').innerHTML = rows.map(c => {
+    const vPct = Math.round(c.vW / maxVal * 1000) / 10;
+    const cPct = Math.round(c.combW / maxVal * 1000) / 10;
+    const uPct = Math.round(c.rW / maxVal * 1000) / 10;
+    return '<div class="row">' +
+      '<div class="name"><span>#'+esc(c.rank)+' '+esc(c.category)+'</span><span>'+esc(c.activeW)+' active wt · '+esc(c.posts)+' concern'+(c.posts===1?'':'s')+'</span></div>' +
+      '<div class="lines">' +
+        '<div class="lineItem"><span class="lineLbl">Verified only</span><div class="track"><div class="fill v" style="width:'+vPct+'%"></div></div><span class="lineVal">'+esc(c.vW)+'</span></div>' +
+        '<div class="lineItem"><span class="lineLbl">Ver + Unver</span><div class="track"><div class="fill c" style="width:'+cPct+'%"></div></div><span class="lineVal">'+esc(c.combW)+'</span></div>' +
+        '<div class="lineItem"><span class="lineLbl">Unverified only</span><div class="track"><div class="fill u" style="width:'+uPct+'%"></div></div><span class="lineVal">'+esc(c.rW)+'</span></div>' +
+      '</div></div>';
+  }).join('');
+
+  const st = S.data.stats || {};
+  $('statsLine').textContent = (st.total||0) + ' total concerns · ' + totalActiveW + ' selected vote weight · ' + (st.answered||0) + ' answered';
+  $('cChips').innerHTML = (S.data.counties||[]).map(c => '<span class="chip">'+esc(c.county)+': '+esc(c.total)+'</span>').join('');
 }
+
+function boardScore(e){
+  const showV = $('bVer').checked, showU = $('bUnv').checked;
+  const v = showV ? Number(e.vVoteScore != null ? e.vVoteScore : (e.voteScore || 0)) : 0;
+  const u = showU ? Number(e.rVoteScore || 0) : 0;
+  return round1(v + u);
+}
+
 function filtered(){
+  const showV = $('bVer').checked, showU = $('bUnv').checked;
   const q = $('q').value.trim().toLowerCase(), c = $('fC').value, k = $('fK').value;
   return ((S.data && S.data.entries) || []).filter(e =>
+    ((e.verified && showV) || (!e.verified && showU)) &&
     (!c || e.county === c) && (!k || e.category === k) &&
-    (!q || (e.concern+' '+e.reply+' '+e.category+' '+e.county+' '+e.postId).toLowerCase().indexOf(q) >= 0));
+    (!q || (e.concern+' '+e.reply+' '+e.category+' '+e.county+' '+e.postId).toLowerCase().indexOf(q) >= 0)
+  ).sort((a, b) => {
+    const sb = boardScore(b), sa = boardScore(a);
+    if (sb !== sa) return sb - sa;
+    return a.timestamp < b.timestamp ? 1 : a.timestamp > b.timestamp ? -1 : 0;
+  });
 }
+
 function staff(){ return ['CAN','CAT','ADM'].indexOf(S.role) >= 0; }
+
 function renderBoard(){
+  if (!$('bVer').checked && !$('bUnv').checked) {
+    $('boardList').innerHTML = '<p class="note">Select Verified and/or Unverified above to view concerns.</p>';
+    $('moreBtn').hidden = true;
+    return;
+  }
   const all = filtered(), part = all.slice(0, S.shown);
   $('boardList').innerHTML = part.length ? part.map((e, i) => {
     const voted = !!S.myVotes[e.postId];
+    const score = boardScore(e);
     return '<article class="entry"><div class="entryHead"><div class="meta">' +
       '<strong>#'+(i+1)+'</strong>' +
       '<span class="tag '+(e.verified?'v':'r')+'">'+(e.verified?'Verified':'Referred')+'</span>' +
       '<span>'+esc(e.postId)+'</span><span>'+esc(e.id)+'</span><span>'+esc(e.county)+'</span><span>'+esc(e.category)+'</span><span>'+esc(e.timestamp)+'</span></div>' +
-      '<button class="voteBtn '+(voted?'voted':'')+'" data-vote="'+esc(e.postId)+'" type="button">'+(voted?'&#10003; Voted':'&#9650; Vote')+' ('+esc(e.voteScore)+')</button></div>' +
+      '<button class="voteBtn '+(voted?'voted':'')+'" data-vote="'+esc(e.postId)+'" type="button">'+(voted?'&#10003; Voted':'&#9650; Vote')+' ('+esc(score)+')</button></div>' +
       '<p>'+esc(e.concern)+'</p>' +
       (e.reply ? '<div class="reply"><b>Official Response</b>'+(e.replyDate?' <span class="note">'+esc(e.replyDate)+'</span>':'')+'<p>'+esc(e.reply)+'</p></div>' : '') +
       (staff() ? '<p style="margin-top:10px"><button class="sec" data-respond="'+esc(e.postId)+'">Respond</button></p>' : '') +
       '</article>';
-  }).join('') : '<p class="note">No concerns posted yet.</p>';
+  }).join('') : '<p class="note">No concerns match your filters.</p>';
   $('moreBtn').hidden = all.length <= S.shown;
 }
+
 async function loadBoard(){
   try {
     const r = await fetch(SCRIPT_URL + '?action=getBoard');
     const d = await r.json();
     if (!d.ok) throw new Error(d.message);
-    S.data = d; renderHero(d.hero); renderSchedule(d.schedule); renderBriefs(d.briefings); renderRanking(d); renderBoard();
+    S.data = d; renderHero(d.hero); renderSchedule(d.schedule); renderBriefs(d.briefings); renderRanking(); renderBoard();
   } catch(e){
     ['schedList','briefList','rankList','boardList'].forEach(id => { $(id).innerHTML = '<p class="msg err">Could not load live data right now. Verify the Apps Script Web App is deployed with "Who has access: Anyone".</p>'; });
   }
@@ -305,11 +393,11 @@ $('rvBtn').onclick = () => withBusy($('rvBtn'), async () => {
   showMsg($('rvMsg'), r); if (r.ok) $('rvT').value = '';
 });
 
-/* ---- board clicks (vote + respond) ---- */
+/* ---- board & filter listeners ---- */
 $('boardList').addEventListener('click', async e => {
   const v = e.target.closest('[data-vote]');
   if (v) {
-    if (!S.token) { alert('Please sign in with your private email link to vote.'); $('gate').scrollIntoView(); return; }
+    if (!S.token) { alert('Please sign in with your private email link or saved token to vote.'); $('gate').scrollIntoView(); return; }
     const postId = v.getAttribute('data-vote');
     v.disabled = true;
     const r = await post('toggleVote', { token:S.token, postId });
@@ -324,7 +412,8 @@ $('boardList').addEventListener('click', async e => {
   if (b) { $('repId').value = b.getAttribute('data-respond'); $('pReply').scrollIntoView(); $('repTxt').focus(); }
 });
 $('moreBtn').onclick = () => { S.shown += PAGE; renderBoard(); };
-['q','fC','fK'].forEach(id => $(id).addEventListener('input', () => { S.shown = PAGE; renderBoard(); }));
+['q','fC','fK','bVer','bUnv'].forEach(id => $(id).addEventListener('input', () => { S.shown = PAGE; renderBoard(); }));
+['cVer','cUnv'].forEach(id => $(id).addEventListener('change', () => renderRanking()));
 
 /* ---- init ---- */
 fillSelect($('cat'), CATEGORIES);
