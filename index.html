@@ -88,12 +88,12 @@ footer{background:var(--navy);color:#dbe4f2;text-align:center;padding:20px 16px;
   <section class="card" id="gate">
     <h2>Share Your Concern</h2>
     <p class="note" style="margin-top:0">Each person may submit one concern. <button class="ghost" id="howBtn" aria-expanded="false" aria-controls="howBox">How does this work?</button></p>
-    <div id="howBox" hidden class="note">Every access key belongs to one person. First affirm the Civic Research Pledge, then sign in with the private key from your email, choose a category and describe your concern. Verified keys (PET/BUS) count fully; referred keys (REF) count half. Your key is never shown publicly; the board shows an anonymous ID.</div>
+    <div id="howBox" hidden class="note">Every access link belongs to one person. First affirm the Civic Research Pledge, then sign in with the private link from your email, choose a category and describe your concern. Verified keys (PET/BUS) count fully; referred keys (REF) count half. Your private login token is never shown publicly; the board shows your public ID.</div>
     <div id="stepPledge"><button class="pledge" id="pledgeBtn">I pledge to be the best citizen I can by researching the problem and the best solution for that problem to the best of my ability within the confines of the Constitution.</button></div>
     <div id="stepKey" hidden>
       <span class="affirmed">&#10003; Civic Research Pledge Affirmed</span>
-      <label for="keyIn">Your private access key</label>
-      <input type="text" id="keyIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PET-1A2B3C">
+      <label for="keyIn">Your private access token</label>
+      <input type="text" id="keyIn" autocomplete="off" spellcheck="false" placeholder="Paste the token from your email link">
       <p><button id="keyBtn">Sign in</button></p><div id="keyMsg" role="status"></div>
     </div>
     <div id="signed" class="who" hidden><span id="whoTxt"></span><button class="ghost" id="outBtn">Sign out</button></div>
@@ -114,7 +114,7 @@ footer{background:var(--navy);color:#dbe4f2;text-align:center;padding:20px 16px;
     <button id="refBtn" type="button">Send referral for approval</button><div id="refMsg" role="status"></div></section>
 
   <section class="card" id="pReply" hidden><h2>Official Response</h2>
-    <label for="repId">Entry ID</label><input type="text" id="repId" autocomplete="off" placeholder="PET-1A2B3C4D">
+    <label for="repId">Entry ID</label><input type="text" id="repId" autocomplete="off" placeholder="PET-1A2B3C">
     <label for="repTxt">Response</label><textarea id="repTxt" maxlength="2000"></textarea>
     <p><button id="repBtn" type="button">Publish response</button></p><div id="repMsg" role="status"></div></section>
 
@@ -126,12 +126,12 @@ footer{background:var(--navy);color:#dbe4f2;text-align:center;padding:20px 16px;
     <p><button id="auBtn" type="button">Create and email link</button></p><div id="auMsg" role="status"></div>
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
     <h3>Convert REF to PET</h3>
-    <label for="cvT">REF key or email</label><input type="text" id="cvT" autocomplete="off">
+    <label for="cvT">REF Hex ID</label><input type="text" id="cvT" autocomplete="off" placeholder="REF-1A2B3C">
     <p><button id="cvBtn" type="button">Convert to PET</button></p><div id="cvMsg" role="status"></div>
     <div id="revBox" hidden>
       <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
       <h3>Revoke a key</h3>
-      <label for="rvT">Key or email</label><input type="text" id="rvT" autocomplete="off">
+      <label for="rvT">Hex ID</label><input type="text" id="rvT" autocomplete="off" placeholder="PET-1A2B3C">
       <p><button id="rvBtn" type="button" class="sec">Revoke access</button></p><div id="rvMsg" role="status"></div>
     </div>
   </section>
@@ -151,7 +151,7 @@ footer{background:var(--navy);color:#dbe4f2;text-align:center;padding:20px 16px;
 
 <script>
 /* ===================== CONFIG (edit these) ===================== */
-const SCRIPT_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_/exec_URL_HERE';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDUZkjNMLCtdL_Wj9SwW24mB0RhObDPhj1mpbLfuveS-_frsgnjRQGIZgc5KRuMoK_/exec';
 const CATEGORIES = ['Cost of Living','Healthcare','Public Safety','Infrastructure & Roads','Education','Environment & Water','Veterans','Other District 6 Issue'];
 const COUNTIES = ['Flagler','Putnam','Volusia','St. Johns','Marion','Lake'];
 /* =============================================================== */
@@ -160,16 +160,19 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
 const PAGE = 20;
-let S = { key:'', respondTo:'', role:'', county:'', data:null, shown:PAGE, prefill:'' };
+let S = { token:'', respondTo:'', role:'', county:'', data:null, shown:PAGE, prefill:'' };
 
 /* ---- read & scrub URL params ---- */
 (function(){
   const p = new URLSearchParams(location.search);
-  S.prefill = (p.get('key')||'').trim();
-  const r = (p.get('respondTo')||'').trim().toUpperCase();
-  if (/^(PET|BUS|REF|CAN|CAT|ADM)-[0-9A-F]{8}$/.test(r)) S.respondTo = r;
-  if (p.has('key') || p.has('respondTo')) { p.delete('key'); p.delete('respondTo'); const q = p.toString();
-    try { history.replaceState(null,'',location.pathname + (q?'?'+q:'') + location.hash); } catch(e){} }
+  S.prefill = (p.get('token') || p.get('key') || '').trim();
+  const r = (p.get('respondTo') || '').trim().toUpperCase();
+  if (/^(PET|BUS|REF|CAN|CAT|ADM)-[0-9A-F]{6,32}$/.test(r)) S.respondTo = r;
+  if (p.has('token') || p.has('key') || p.has('respondTo')) {
+    p.delete('token'); p.delete('key'); p.delete('respondTo');
+    const q = p.toString();
+    try { history.replaceState(null,'',location.pathname + (q?'?'+q:'') + location.hash); } catch(e){}
+  }
 })();
 
 /* ---- API ---- */
@@ -181,7 +184,7 @@ async function post(action, body){
 }
 const FRIENDLY = {
   THROTTLED:'Too many attempts right now. Please wait a minute and try again.',
-  REVOKED:'This key is no longer active. Please contact the campaign.',
+  REVOKED:'This login link is no longer active. Please contact the campaign.',
   NOT_FOUND:'We could not find that. Please check it and try again.',
   SERVER_ERROR:'Something went wrong on our end. Please try again shortly.',
   NETWORK:'We could not reach the server. Check your connection and try again.'
@@ -267,13 +270,13 @@ $('pledgeBtn').onclick = () => {
 };
 $('keyIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); signIn(); } });
 $('keyBtn').onclick = () => signIn();
-async function signIn(k){
-  const key = (k || $('keyIn').value).trim();
-  if (!key) { showMsg($('keyMsg'), {ok:false, message:'Please enter your key.'}); return; }
+async function signIn(t){
+  const token = (t || $('keyIn').value).trim();
+  if (!token) { showMsg($('keyMsg'), {ok:false, message:'Please enter your private access token.'}); return; }
   await withBusy($('keyBtn'), async () => {
-    const r = await post('validateKey', { key });
+    const r = await post('validateKey', { token });
     if (!r.ok) { showMsg($('keyMsg'), r); return; }
-    S.key = key; S.role = r.role; S.county = r.county; $('keyMsg').className = ''; $('keyMsg').textContent = ''; $('keyIn').value = '';
+    S.token = token; S.role = r.role; S.county = r.county; $('keyMsg').className = ''; $('keyMsg').textContent = ''; $('keyIn').value = '';
     $('stepKey').hidden = true; $('signed').hidden = false;
     $('whoTxt').textContent = 'Signed in: ' + r.role + ' · ' + r.county + ' County';
     $('concernForm').hidden = !!r.submitted; $('doneNote').hidden = !r.submitted;
@@ -282,7 +285,7 @@ async function signIn(k){
   });
 }
 $('outBtn').onclick = () => {
-  S.key = ''; S.role = ''; S.county = '';
+  S.token = ''; S.role = ''; S.county = '';
   ['concernForm','signed','doneNote','pRef','pReply','pAdmin'].forEach(id => $(id).hidden = true);
   $('stepKey').hidden = false; renderBoard(); $('keyIn').focus();
 };
@@ -300,35 +303,35 @@ $('concernBtn').onclick = () => withBusy($('concernBtn'), async () => {
   const t = $('concernTxt').value.trim();
   if (t.length < 10) { showMsg($('concernMsg'), {ok:false, message:'Please write at least 10 characters.'}); return; }
   if (t.length > 1500) { showMsg($('concernMsg'), {ok:false, message:'Please keep it to 1,500 characters or fewer.'}); return; }
-  const r = await post('submitConcern', { key:S.key, category:$('cat').value, concern:t, pledgeAccepted:true });
+  const r = await post('submitConcern', { token:S.token, category:$('cat').value, concern:t, pledgeAccepted:true });
   showMsg($('concernMsg'), r);
   if (r.ok && !r.warning) { $('concernForm').hidden = true; $('doneNote').hidden = false; $('concernTxt').value = ''; loadBoard(); }
   if (!r.ok && r.code === 'ALREADY_SUBMITTED') { $('concernForm').hidden = true; $('doneNote').hidden = false; }
 });
 $('refBtn').onclick = () => withBusy($('refBtn'), async () => {
   if (!$('refConf').checked) { showMsg($('refMsg'), {ok:false, message:'Please confirm the person lives in District 6.'}); return; }
-  const r = await post('requestReferral', { key:S.key, email:$('refEmail').value.trim(), county:$('refCounty').value, districtConfirmed:true });
+  const r = await post('requestReferral', { token:S.token, email:$('refEmail').value.trim(), county:$('refCounty').value, districtConfirmed:true });
   showMsg($('refMsg'), r);
   if (r.ok) { $('refEmail').value = ''; $('refConf').checked = false; if (typeof r.referralsLeft === 'number') $('refLeft').textContent = 'You have ' + r.referralsLeft + ' referral' + (r.referralsLeft === 1 ? '' : 's') + ' left (maximum 10).'; }
 });
 $('repBtn').onclick = () => withBusy($('repBtn'), async () => {
-  const r = await post('postCandidateReply', { key:S.key, alias:$('repId').value.trim(), reply:$('repTxt').value.trim() });
+  const r = await post('postCandidateReply', { token:S.token, alias:$('repId').value.trim(), reply:$('repTxt').value.trim() });
   showMsg($('repMsg'), r);
   if (r.ok && !r.warning) { $('repTxt').value = ''; loadBoard(); }
 });
 $('auBtn').onclick = () => withBusy($('auBtn'), async () => {
-  const r = await post('adminAddUser', { key:S.key, email:$('auEmail').value.trim(), county:$('auCounty').value, keyType:$('auType').value });
+  const r = await post('adminAddUser', { token:S.token, email:$('auEmail').value.trim(), county:$('auCounty').value, keyType:$('auType').value });
   showMsg($('auMsg'), r); if (r.ok) $('auEmail').value = '';
 });
 $('cvBtn').onclick = () => withBusy($('cvBtn'), async () => {
-  const r = await post('convertRefToPet', { key:S.key, target:$('cvT').value.trim() });
+  const r = await post('convertRefToPet', { token:S.token, hexId:$('cvT').value.trim() });
   showMsg($('cvMsg'), r); if (r.ok) { $('cvT').value = ''; loadBoard(); }
 });
 $('rvBtn').onclick = () => withBusy($('rvBtn'), async () => {
   const t = $('rvT').value.trim();
-  if (!t) { showMsg($('rvMsg'), {ok:false, message:'Enter the key or email to revoke.'}); return; }
+  if (!t) { showMsg($('rvMsg'), {ok:false, message:'Enter the Hex ID to revoke.'}); return; }
   if (!confirm('Revoke access for "' + t + '"? They will no longer be able to sign in.')) return;
-  const r = await post('revokeUserPrivileges', { key:S.key, target:t });
+  const r = await post('revokeUserPrivileges', { token:S.token, hexId:t });
   showMsg($('rvMsg'), r); if (r.ok) $('rvT').value = '';
 });
 
